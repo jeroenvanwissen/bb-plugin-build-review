@@ -1,0 +1,36 @@
+{
+  "name": "bb-plugin-build-review",
+  "version": "0.1.0",
+  "type": "module",
+  "keywords": [
+    "bb-plugin"
+  ],
+  "engines": {
+    "bb": ">=0.51",
+    "bbPluginSdk": ">=0.6.216"
+  },
+  "bb": {
+    "name": "Build Review",
+    "description": "Run the build-review workflow in any project: one agent implements a task or GitHub issue and opens a PR, another agent reviews it, and they loop until the reviewer approves.",
+    "branding": {
+      "icon": "GitPullRequest"
+    },
+    "server": "./server.ts",
+    "skills": [
+      "skills"
+    ]
+  },
+  "bbMarketplace": {},
+  "dependencies": {},
+  "devDependencies": {
+    "@get-bb/plugin-sdk": "0.6.216",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "description": "The build-review workflow for every bb project: one agent builds a PR, another reviews it until approved.",
+  "scripts": {
+    "embed": "node scripts/embed-workflow.mjs",
+    "check": "node scripts/embed-workflow.mjs --check && tsc -p . && node --test test/*.test.ts",
+    "build": "node scripts/embed-workflow.mjs && bb plugin build"
+  }
+}
