@@ -18,6 +18,7 @@
     "server.ts",
     "render.ts",
     "prompts.ts",
+    "agents.ts",
     "generated.ts",
     "test"
   ]

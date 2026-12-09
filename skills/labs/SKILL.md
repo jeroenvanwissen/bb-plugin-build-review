@@ -25,12 +25,35 @@ reads the repo's own guidance and finds its check commands from it, CI, and
 build files. Where a prompt says to stop and ask, the thread stops and
 waits for the user.
 
+## Agents
+
+Each role has a fallback chain. A command takes the first agent whose
+provider is available on the calling thread's machine:
+
+| role                  | chain                                                                 |
+| --------------------- | --------------------------------------------------------------------- |
+| audit, build, builder | Claude (`claude-code` / `claude-opus-5-5`), Codex (`codex` / `gpt-6.2-sol`), Copilot |
+| review, reviewer      | Codex, Copilot, Claude                                                |
+
+Copilot is the ACP provider `acp-github-copilot-cli` (add it with
+`bb acp add github-copilot-cli`). Its model is picked from its catalog: an
+OpenAI model when Claude is the other role, a Claude model otherwise.
+
+In build-review the builder and the reviewer are kept apart: the reviewer
+gets a different provider with a model from a different vendor where one is
+available, then just a different provider, and only as a last resort the
+same agent. The command's output notes any fallback.
+
+`bb labs agents` shows what each command would pick now, and why earlier
+agents in a chain were skipped. Check it before starting a run when a
+provider may be down.
+
 ## Thread options
 
 All four commands take:
 
-- `--provider`, `--model`, `--reasoning`: the agent for the new thread
-  (default: the project's remembered choice)
+- `--provider`, `--model`, `--reasoning`: a fixed agent for the new thread
+  instead of the role's chain
 - `--project <id>`: needed outside a bb thread
 - `--parent-self`: make the new thread a child of the current thread, so the
   current thread is notified when it finishes
@@ -54,9 +77,10 @@ the PR URL, each round's verdict, and any open blocking issues.
 
 - `--pr <n>`: an existing PR for the issue; skip the build and start reviewing
 - `--implementer-provider/-model/-reasoning` and `--reviewer-provider/-model/-reasoning`:
-  the workflow's agents. Give all three for a role. The implementer defaults
-  to `claude-code` / `claude-opus-5-5` / `high`, the reviewer to `codex` /
-  `gpt-6.2-sol` / `high`.
+  fix a workflow agent instead of using its chain. Give all three for a role;
+  the other role is still picked from its chain, away from the fixed one.
+- `--provider`, `--model`, `--reasoning` choose only the thread that starts
+  and follows the run (default: the picked builder).
 - `--implementer-name`, `--reviewer-name`: names in labels and PR comments
 
 Check a tuple first with
@@ -64,6 +88,7 @@ Check a tuple first with
 
 To run the workflow from the current thread instead of a new one, use the
 command above directly, and copy the returned previewDirective into the reply
-once. `bb labs script` takes the same agent options. Check a script with
+once. `bb labs script` picks the agents the same way and takes the same agent
+options. Check a script with
 `bb workflows validate --script "$(bb labs script …)"`, and follow a run with
 `bb workflows status <run-id>`.

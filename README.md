@@ -13,6 +13,17 @@ bb labs build-review 42      # build, then review and fix in a loop until approv
 Each command starts a new bb thread and prints its id. `build`, `review` and
 `build-review` run in a new worktree; `audit` runs in the project checkout.
 
+## Agents
+
+Audits and builds use Claude, falling back to Codex, then GitHub Copilot.
+Reviews use Codex, falling back to Copilot, then Claude. A command skips
+providers that aren't available. In `build-review` the builder and the
+reviewer get different providers and, where possible, models from different
+vendors. `bb labs agents` shows the current picks.
+
+Copilot runs as the ACP provider `acp-github-copilot-cli`; add it with
+`bb acp add github-copilot-cli`.
+
 ## Requirements
 
 - A project with a GitHub remote and a signed-in `gh` CLI.
@@ -53,7 +64,8 @@ bb plugin reload labs      # after changes
 - `prompts/*.md` are the tasks. `workflows/build-review.js` is the workflow
   template. After editing either, run `npm run embed` to regenerate
   `generated.ts`, which carries them into the server bundle.
-- `prompts.ts` composes the thread prompts, `render.ts` fills in the
+- `agents.ts` holds the fallback chains and picks the agents,
+  `prompts.ts` composes the thread prompts, `render.ts` fills in the
   workflow template, and `server.ts` defines the `bb labs` commands.
 - `npm run check` checks that `generated.ts` is current, typechecks, and runs
   the tests.
