@@ -1,28 +1,59 @@
-# bb-plugin-build-review
+# bb-plugin-labs
 
-The build-review workflow for every bb project. An implementer agent builds a
-task or GitHub issue and opens a PR. A reviewer agent reviews it on GitHub. The
-implementer fixes or disputes each point, and they loop until the reviewer
-approves or `maxRounds` runs out.
+A [bb](https://getbb.app) plugin that starts agent threads for four
+repository tasks:
 
 ```sh
-bb workflows run --script "$(bb build-review script)" --args '{"issue":42}'
+bb labs audit                # security and stability audit; one GitHub issue per finding
+bb labs build 42             # resolve issue #42 and open a PR
+bb labs review 17            # review PR #17 and submit the review on GitHub
+bb labs build-review 42      # build, then review and fix in a loop until approved
 ```
 
-See [skills/build-review/SKILL.md](skills/build-review/SKILL.md) for the args
-and for choosing the agents.
+Each command starts a new bb thread and prints its id. `build`, `review` and
+`build-review` run in a new worktree; `audit` runs in the project checkout.
 
-## Why a printed script
+## Requirements
 
-bb resolves `--name` workflows only from a project's `.bb/workflows/`. Plugins
-can't ship workflows or start runs. So this plugin prints the source for
-`bb workflows run --script`. Validation needs each agent's provider, model and
-reasoning level as literals, so `script` writes them into the source instead
-of taking them as run args.
+- A project with a GitHub remote and a signed-in `gh` CLI.
+- Any language works. The prompts in `prompts/` have the agent read the
+  repository's own guidance (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`,
+  `docs/`) and find its format, lint, type-check and test commands from that
+  guidance, CI and build files. A `build` thread stops and asks when it can't
+  find them.
+
+## How it works
+
+The tasks are plain Markdown prompts in [`prompts/`](prompts/). A command
+puts a short assignment with the issue or PR number above the prompt and
+starts a thread with it.
+
+`build-review` runs a bb workflow ([`workflows/build-review.js`](workflows/build-review.js)).
+An implementer agent follows `build.md` to open a PR. A reviewer agent
+follows `review.md` to review it. The implementer fixes or disputes each
+point, and they loop until the reviewer approves or the round limit is
+reached. Plugins can't start workflow runs, so the command starts a thread
+that runs `bb workflows run --script "$(bb labs script)"`. bb's workflow
+validator needs each agent's provider, model and reasoning level as literals,
+so `bb labs script` writes the chosen agents and the prompts into the
+workflow source.
+
+See [`skills/labs/SKILL.md`](skills/labs/SKILL.md) for every option,
+including how to choose the agents.
+
+## Install
+
+```sh
+bb plugin install .        # from a checkout
+bb plugin reload labs      # after changes
+```
 
 ## Develop
 
-- `workflows/build-review.js` is the workflow. After editing it, run
-  `npm run embed` to regenerate `workflow-source.generated.ts`.
-- `npm run check` checks that the embed is current, typechecks, and runs the tests.
-- `bb plugin install .` installs it. Then run `bb plugin reload build-review` after changes.
+- `prompts/*.md` are the tasks. `workflows/build-review.js` is the workflow
+  template. After editing either, run `npm run embed` to regenerate
+  `generated.ts`, which carries them into the server bundle.
+- `prompts.ts` composes the thread prompts, `render.ts` fills in the
+  workflow template, and `server.ts` defines the `bb labs` commands.
+- `npm run check` checks that `generated.ts` is current, typechecks, and runs
+  the tests.

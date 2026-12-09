@@ -1,4 +1,4 @@
-// Fills the agent choices into the build-review workflow template.
+// Fills the task prompts and agent choices into the build-review workflow template.
 //
 // bb's workflow validator needs provider, model and reasoningLevel as string
 // literals at every agent() call, so they cannot come in through run args.
@@ -8,6 +8,11 @@ export interface AgentChoice {
   provider: string;
   model: string;
   reasoningLevel: string;
+}
+
+export interface WorkflowPrompts {
+  build: string;
+  review: string;
 }
 
 export interface RenderOptions {
@@ -37,7 +42,7 @@ function replaceExactly(source: string, from: string, to: string, count: number,
   return source.split(from).join(to);
 }
 
-export function renderWorkflow(template: string, options: RenderOptions = {}): string {
+export function renderWorkflow(template: string, prompts: WorkflowPrompts, options: RenderOptions = {}): string {
   if (tuple(DEFAULT_IMPLEMENTER) === tuple(DEFAULT_REVIEWER)) {
     throw new Error("default implementer and reviewer must differ so the template can tell their calls apart");
   }
@@ -51,5 +56,8 @@ export function renderWorkflow(template: string, options: RenderOptions = {}): s
   source = replaceExactly(source, tuple(DEFAULT_REVIEWER), tuple(reviewer), REVIEWER_CALLS, "reviewer agent selections");
   source = replaceExactly(source, 'const IMPLEMENTER_NAME = "Claude";', `const IMPLEMENTER_NAME = ${JSON.stringify(implementerName)};`, 1, "IMPLEMENTER_NAME lines");
   source = replaceExactly(source, 'const REVIEWER_NAME = "Codex";', `const REVIEWER_NAME = ${JSON.stringify(reviewerName)};`, 1, "REVIEWER_NAME lines");
+  // Prompts go in last, so the replacements above never match text inside them.
+  source = replaceExactly(source, 'const BUILD_TASK = "";', `const BUILD_TASK = ${JSON.stringify(prompts.build)};`, 1, "BUILD_TASK lines");
+  source = replaceExactly(source, 'const REVIEW_TASK = "";', `const REVIEW_TASK = ${JSON.stringify(prompts.review)};`, 1, "REVIEW_TASK lines");
   return source;
 }

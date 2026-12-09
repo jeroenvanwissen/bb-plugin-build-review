@@ -11,13 +11,14 @@
       "node"
     ],
     "noEmit": true,
-    "skipLibCheck": false,
+    "skipLibCheck": true,
     "allowImportingTsExtensions": true
   },
   "include": [
     "server.ts",
     "render.ts",
-    "workflow-source.generated.ts",
+    "prompts.ts",
+    "generated.ts",
     "test"
   ]
 }
