@@ -19,7 +19,7 @@ test("default render fills in the prompts and keeps the default agents", () => {
   assert.ok(out.includes(`const BUILD_TASK = ${JSON.stringify(BUILD_PROMPT)};`));
   assert.ok(out.includes(`const REVIEW_TASK = ${JSON.stringify(REVIEW_PROMPT)};`));
   assert.match(out, /^export const meta = \{/);
-  assert.equal(out.split('provider: "claude-code", model: "claude-opus-5-5", reasoningLevel: "high"').length - 1, 3);
+  assert.equal(out.split('provider: "claude-code", model: "claude-opus-5-5", reasoningLevel: "high"').length - 1, 4);
   assert.equal(out.split('provider: "codex", model: "gpt-6.2-sol", reasoningLevel: "high"').length - 1, 1);
 });
 
@@ -28,7 +28,7 @@ test("swaps each role's agent and name, and no other call", () => {
     implementer: { provider: "codex", model: "gpt-6.2-sol", reasoningLevel: "xhigh" },
     reviewer: { provider: "claude-code", model: "claude-opus-5-5", reasoningLevel: "max" },
   });
-  assert.equal(out.split('provider: "codex", model: "gpt-6.2-sol", reasoningLevel: "xhigh"').length - 1, 3);
+  assert.equal(out.split('provider: "codex", model: "gpt-6.2-sol", reasoningLevel: "xhigh"').length - 1, 4);
   assert.equal(out.split('provider: "claude-code", model: "claude-opus-5-5", reasoningLevel: "max"').length - 1, 1);
   assert.match(out, /const IMPLEMENTER_NAME = "codex";/);
   assert.match(out, /const REVIEWER_NAME = "claude-code";/);

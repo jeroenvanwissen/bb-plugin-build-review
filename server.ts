@@ -303,7 +303,7 @@ export default async function plugin(bb: BbPluginApi) {
             ...threadOptions,
             ...workflowAgentOptions,
             pr: { type: "string", description: "An existing PR for the issue: skip the build and start reviewing it" },
-            "max-rounds": { type: "integer", min: 1, max: 20, description: "Review/fix rounds before stopping for a human (1-20, default 4)" },
+            "max-rounds": { type: "integer", min: 1, max: 10, description: "Review/fix rounds before stopping for a human (1-10, default 4)" },
           },
           async run(input, ctx) {
             const o = input.options as Options;

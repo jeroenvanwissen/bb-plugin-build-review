@@ -27,7 +27,7 @@ export const DEFAULT_REVIEWER: AgentChoice = { provider: "codex", model: "gpt-6.
 
 // How many agent() calls each role has in the template. A mismatch means the
 // template changed without this file, and the output would mix agents.
-const IMPLEMENTER_CALLS = 3;
+const IMPLEMENTER_CALLS = 4;
 const REVIEWER_CALLS = 1;
 
 function tuple(choice: AgentChoice): string {

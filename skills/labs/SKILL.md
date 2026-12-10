@@ -69,11 +69,29 @@ bb workflows run --script "$(bb labs script)" --args '{"issue":42}'
 
 In the workflow, an implementer agent resolves the issue and opens a PR using
 `build.md`, and a reviewer agent reviews it using `review.md`. The implementer
-fixes or disputes each point, and they loop until the reviewer approves or
-`--max-rounds` (default 4) runs out. Workflow agents can't ask questions, so
-where a prompt says to stop and ask, the run ends with status `blocked` and
-the question. The result has `status` (`approved`, `needs_human`, `blocked`),
-the PR URL, each round's verdict, and any open blocking issues.
+fixes or disputes each point, and they loop until the reviewer approves.
+Workflow agents can't ask questions, so where a prompt says to stop and ask,
+the run ends with status `blocked` and the question.
+
+The loop always ends. Each point gets an id (`R1-1`, …) that the agents keep
+across rounds. From round 2 on, the reviewer only checks its previous points
+and the new commits: a new blocking point must be a regression in those
+commits, and any other new blocking point is downgraded to a nit. The run
+stops with status `needs_human` and a `stopReason` when:
+
+| stopReason       | when                                                                |
+| ---------------- | ------------------------------------------------------------------- |
+| `deadlock`       | the reviewer keeps a point blocking after the implementer disputed it |
+| `fix_failed`     | a point the implementer said it fixed is still blocking a second time |
+| `no_progress`    | the implementer reported fixes but the branch head did not move     |
+| `not_converging` | two reviews in a row did not reduce the blocking points             |
+| `max_rounds`     | `--max-rounds` (1-10, default 4) ran out                            |
+
+On `needs_human` the workflow posts a hand-off comment on the PR with the
+open points, the implementer's disputes, and each round's result. The result
+has `status` (`approved`, `needs_human`, `blocked`), `stopReason`, the PR URL,
+each round's blocking ids and downgrades, the open blocking points, and the
+hand-off comment URL.
 
 - `--pr <n>`: an existing PR for the issue; skip the build and start reviewing
 - `--implementer-provider/-model/-reasoning` and `--reviewer-provider/-model/-reasoning`:

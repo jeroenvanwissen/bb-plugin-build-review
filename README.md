@@ -42,8 +42,12 @@ starts a thread with it.
 `build-review` runs a bb workflow ([`workflows/build-review.js`](workflows/build-review.js)).
 An implementer agent follows `build.md` to open a PR. A reviewer agent
 follows `review.md` to review it. The implementer fixes or disputes each
-point, and they loop until the reviewer approves or the round limit is
-reached. Plugins can't start workflow runs, so the command starts a thread
+point, and they loop until the reviewer approves. The loop always ends: from
+round 2 the reviewer may only add blocking points for regressions in the new
+commits, and the run stops for a human on a deadlocked dispute, a fix that
+fails twice, a fix with no new commit, two rounds without fewer blocking
+points, or the round limit (at most 10). It then posts a summary on the PR.
+Plugins can't start workflow runs, so the command starts a thread
 that runs `bb workflows run --script "$(bb labs script)"`. bb's workflow
 validator needs each agent's provider, model and reasoning level as literals,
 so `bb labs script` writes the chosen agents and the prompts into the
